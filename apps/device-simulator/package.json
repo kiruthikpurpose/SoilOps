@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/device-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "tsx src/simulator.ts"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "dotenv": "^16.4.5"
+  }
+}

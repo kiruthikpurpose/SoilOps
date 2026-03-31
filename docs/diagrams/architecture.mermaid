@@ -1,0 +1,39 @@
+```mermaid
+graph TD
+    %% Define Styles
+    classDef hardware fill:#415c44,stroke:#fff,stroke-width:2px,color:#fff
+    classDef cloud fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#fff
+    classDef app fill:#1e293b,stroke:#a855f7,stroke-width:2px,color:#fff
+    classDef db fill:#334155,stroke:#f59e0b,stroke-width:2px,color:#fff
+
+    %% Field Hardware
+    subgraph Field Deployments
+        S1(ESP32 Stake Node - Zone A) ::: hardware
+        S2(ESP32 Stake Node - Zone B) ::: hardware
+        
+        SensorsA[Microbial Volt / Gas VOC / Moisture] -.-> S1
+        SensorsB[Acoustic / Temp / pH / EC] -.-> S2
+        
+        S1 ==>|LoRa TX| LoraGW(ESP32 Field Gateway) ::: hardware
+        S2 ==>|LoRa TX| LoraGW
+    end
+
+    %% Cloud/Edge
+    subgraph SoilOps Infrastructure
+        LoraGW ==>|4G/GSM/WiFi| API_Ingest(API Ingest Gateway) ::: cloud
+        Simulator(Node.js Device Simulator) -.->|JSON Over HTTP| API_Ingest
+        
+        API_Ingest --> DB[(Core Database\nPostgreSQL / SQLite)] ::: db
+        
+        DB <--> Vitality[Soil Vitality Engine\nBiological Inference] ::: cloud
+        DB <--> Twin[Digital Twin Engine\nSimulation Service] ::: cloud
+    end
+
+    %% Farmer Interactions
+    subgraph Farmer Dashboard
+        FE[Next.js App\nDashboard, Zones, Reports] ::: app
+        FE -->|REST Hook| API(API Service) ::: cloud
+        API --> DB
+        FE -->|Simulate Interventions| Twin
+    end
+```
